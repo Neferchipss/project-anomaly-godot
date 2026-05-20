@@ -1,0 +1,285 @@
+[gd_scene format=3 uid="uid://d2prjogmq3owo"]
+
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/fodder_melee.tscn" id="2_fodder"]
+[ext_resource type="PackedScene" path="res://scenes/fodder_ranged.tscn" id="3_ranged"]
+[ext_resource type="PackedScene" path="res://scenes/test_rage_orb.tscn" id="4_rage_orb"]
+[ext_resource type="PackedScene" path="res://scenes/test_damage_dummy.tscn" id="5_dummy"]
+[ext_resource type="PackedScene" path="res://scenes/test_moving_target.tscn" id="6_moving_target"]
+[ext_resource type="PackedScene" path="res://scenes/test_spawn_button.tscn" id="7_spawn_button"]
+[ext_resource type="PackedScene" path="res://scenes/test_reset_pad.tscn" id="8_reset_pad"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_arena"]
+sky_top_color = Color(0.25, 0.5, 0.9, 1)
+sky_horizon_color = Color(0.55, 0.75, 0.95, 1)
+sky_curve = 0.12
+ground_bottom_color = Color(0.1, 0.12, 0.15, 1)
+ground_horizon_color = Color(0.55, 0.75, 0.95, 1)
+
+[sub_resource type="Sky" id="Sky_arena"]
+sky_material = SubResource("ProceduralSkyMaterial_arena")
+
+[sub_resource type="Environment" id="Environment_arena"]
+background_mode = 2
+sky = SubResource("Sky_arena")
+sky_custom_fov = 70.0
+ambient_light_source = 2
+ambient_light_color = Color(0.12, 0.18, 0.2, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+tonemap_exposure = 1.15
+tonemap_white = 6.0
+ssr_enabled = true
+ssr_depth_tolerance = 0.2
+ssao_enabled = true
+ssao_radius = 1.2
+ssao_intensity = 1.25
+ssil_enabled = true
+ssil_radius = 2.5
+ssil_intensity = 1.2
+sdfgi_enabled = true
+sdfgi_use_occlusion = true
+sdfgi_bounce_feedback = 1.2
+glow_enabled = true
+glow_normalized = true
+glow_intensity = 0.8
+glow_strength = 0.9
+glow_hdr_threshold = 1.5
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.02
+volumetric_fog_albedo = Color(0.12, 0.14, 0.16, 1)
+volumetric_fog_emission = Color(0.02, 0.02, 0.05, 1)
+volumetric_fog_gi_inject = 1.2
+
+[sub_resource type="BoxMesh" id="BoxMesh_neon_strip"]
+size = Vector3(0.18, 0.04, 12)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_neon_cyan"]
+shading_mode = 0
+albedo_color = Color(0.05, 0.9, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_neon_orange"]
+shading_mode = 0
+albedo_color = Color(1, 0.32, 0.08, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(32, 1, 32)
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+size = Vector3(32, 1, 32)
+
+[sub_resource type="Shader" id="Shader_grid"]
+code = "shader_type billboard;
+render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_lambert, specular_schlick_ggx;
+
+uniform vec3 albedo : source_color;
+uniform float grid_size = 1.0;
+uniform float line_width = 0.05;
+uniform float roughness : hint_range(0.0, 1.0) = 0.8;
+
+void fragment() {
+	ALBEDO = albedo;
+	vec2 grid = abs(fract(UV * 32.0 - 0.5) - 0.5) / fwidth(UV * 32.0);
+	float line = min(grid.x, grid.y);
+	float grid_pattern = 1.0 - smoothstep(0.0, line_width, line);
+	ALBEDO += vec3(grid_pattern * 0.15);
+	ROUGHNESS = roughness;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_grid_floor"]
+render_priority = 0
+shader = SubResource("Shader_grid")
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_long"]
+size = Vector3(32, 4, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_long"]
+size = Vector3(32, 4, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_grid_wall"]
+render_priority = 0
+shader = SubResource("Shader_grid")
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_short"]
+size = Vector3(1, 4, 32)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_short"]
+size = Vector3(1, 4, 32)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_block"]
+size = Vector3(3, 1.5, 3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_block"]
+size = Vector3(3, 1.5, 3)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_block"]
+albedo_color = Color(0.18, 0.18, 0.16, 1)
+roughness = 0.75
+
+[node name="PrototypeArena" type="Node3D" unique_id=361013201]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1341636202]
+environment = SubResource("Environment_arena")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=559824763]
+transform = Transform3D(0.819152, -0.286788, 0.496732, 0, 0.866025, 0.5, -0.573576, -0.409576, 0.709406, 0, 8, 0)
+light_color = Color(1, 0.98, 0.92, 1)
+light_energy = 2.4
+shadow_enabled = true
+
+[node name="NeonFill" type="OmniLight3D" parent="." unique_id=1135058616]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 4, -5)
+light_color = Color(0, 0.9, 0.75, 1)
+light_energy = 3.0
+shadow_enabled = true
+omni_range = 15.0
+
+[node name="CombatBacklight" type="OmniLight3D" parent="." unique_id=2011882914]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 5, -9)
+light_color = Color(1, 0.22, 0.06, 1)
+light_energy = 2.5
+shadow_enabled = true
+omni_range = 12.0
+
+[node name="TestZoneFill" type="OmniLight3D" parent="." unique_id=2129445141]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 4, 4)
+light_color = Color(0.12, 0.45, 1, 1)
+light_energy = 2.2
+shadow_enabled = true
+omni_range = 10.5
+
+[node name="Player" parent="." unique_id=1607452231 instance=ExtResource("1_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 7)
+
+[node name="FodderMelee" parent="." unique_id=1748283770 instance=ExtResource("2_fodder")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -6)
+
+[node name="FodderRanged" parent="." unique_id=864528719 instance=ExtResource("3_ranged")]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 7, 0.05, -7)
+
+[node name="TestRageOrb" parent="." unique_id=1332419588 instance=ExtResource("4_rage_orb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 1.4, 6)
+
+[node name="TestDamageDummy" parent="." unique_id=1904622890 instance=ExtResource("5_dummy")]
+transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, -11, 0, 1.5)
+
+[node name="TestMovingTarget" parent="." unique_id=437354024 instance=ExtResource("6_moving_target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 2.2, -3)
+
+[node name="SpawnMeleeButton" parent="." unique_id=210718977 instance=ExtResource("7_spawn_button")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.35, 5)
+spawn_scene = ExtResource("2_fodder")
+spawn_offset = Vector3(0, -0.3, -3)
+
+[node name="SpawnRangedButton" parent="." unique_id=1205768715 instance=ExtResource("7_spawn_button")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0.35, 5)
+spawn_scene = ExtResource("3_ranged")
+spawn_offset = Vector3(0, -0.3, -3)
+
+[node name="RageResetPad" parent="." unique_id=466353710 instance=ExtResource("8_reset_pad")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.1, 9)
+mode = "rage"
+
+[node name="HealthResetPad" parent="." unique_id=445747086 instance=ExtResource("8_reset_pad")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.1, 9)
+mode = "health"
+
+[node name="ClearRagePad" parent="." unique_id=1712440178 instance=ExtResource("8_reset_pad")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.1, 9)
+mode = "clear_rage"
+
+[node name="NeonStripLeft" type="MeshInstance3D" parent="." unique_id=481245215]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.6, 0.04, 0)
+mesh = SubResource("BoxMesh_neon_strip")
+surface_material_override/0 = SubResource("StandardMaterial3D_neon_cyan")
+
+[node name="NeonStripRight" type="MeshInstance3D" parent="." unique_id=1541138267]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 0.04, 0)
+mesh = SubResource("BoxMesh_neon_strip")
+surface_material_override/0 = SubResource("StandardMaterial3D_neon_orange")
+
+[node name="NeonStripTestZone" type="MeshInstance3D" parent="." unique_id=684186615]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8, 0.04, 8.5)
+mesh = SubResource("BoxMesh_neon_strip")
+surface_material_override/0 = SubResource("StandardMaterial3D_neon_cyan")
+
+[node name="Floor" type="StaticBody3D" parent="." unique_id=1928452321]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor" unique_id=2139171282]
+shape = SubResource("BoxShape3D_floor")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor" unique_id=1652680549]
+mesh = SubResource("BoxMesh_floor")
+surface_material_override/0 = SubResource("ShaderMaterial_grid_floor")
+
+[node name="WallNorth" type="StaticBody3D" parent="." unique_id=1013141558]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -16)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WallNorth" unique_id=2120456132]
+shape = SubResource("BoxShape3D_wall_long")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WallNorth" unique_id=1256197309]
+mesh = SubResource("BoxMesh_wall_long")
+surface_material_override/0 = SubResource("ShaderMaterial_grid_wall")
+
+[node name="WallSouth" type="StaticBody3D" parent="." unique_id=1845867435]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 16)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WallSouth" unique_id=644014808]
+shape = SubResource("BoxShape3D_wall_long")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WallSouth" unique_id=1904097610]
+mesh = SubResource("BoxMesh_wall_long")
+surface_material_override/0 = SubResource("ShaderMaterial_grid_wall")
+
+[node name="WallWest" type="StaticBody3D" parent="." unique_id=808891278]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 2, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WallWest" unique_id=1564392687]
+shape = SubResource("BoxShape3D_wall_short")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WallWest" unique_id=1589532543]
+mesh = SubResource("BoxMesh_wall_short")
+surface_material_override/0 = SubResource("ShaderMaterial_grid_wall")
+
+[node name="WallEast" type="StaticBody3D" parent="." unique_id=1482817867]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 2, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WallEast" unique_id=93218279]
+shape = SubResource("BoxShape3D_wall_short")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WallEast" unique_id=391738288]
+mesh = SubResource("BoxMesh_wall_short")
+surface_material_override/0 = SubResource("ShaderMaterial_grid_wall")
+
+[node name="WallEast" type="StaticBody3D" parent="WallEast" unique_id=1981888023]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09743118, 3.730856, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WallEast/WallEast" unique_id=13984872]
+shape = SubResource("BoxShape3D_wall_short")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WallEast/WallEast" unique_id=1512769471]
+mesh = SubResource("BoxMesh_wall_short")
+surface_material_override/0 = SubResource("ShaderMaterial_grid_wall")
+
+[node name="CoverBlockA" type="StaticBody3D" parent="." unique_id=1750593954]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.632937, 0.75, -1)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CoverBlockA" unique_id=671675407]
+shape = SubResource("BoxShape3D_block")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CoverBlockA" unique_id=658424745]
+mesh = SubResource("BoxMesh_block")
+surface_material_override/0 = SubResource("StandardMaterial3D_block")
+
+[node name="CoverBlockB" type="StaticBody3D" parent="." unique_id=1308082436]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.75, 2)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CoverBlockB" unique_id=980452931]
+shape = SubResource("BoxShape3D_block")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CoverBlockB" unique_id=1121081326]
+mesh = SubResource("BoxMesh_block")
+surface_material_override/0 = SubResource("StandardMaterial3D_block")

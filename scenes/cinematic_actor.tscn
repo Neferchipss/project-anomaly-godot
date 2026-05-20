@@ -1,0 +1,113 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/cinematic_actor.gd" id="1_actor"]
+[ext_resource type="Script" path="res://scripts/prototype_weapon.gd" id="2_weapon"]
+[ext_resource type="PackedScene" path="res://scenes/impact_feedback.tscn" id="3_impact"]
+[ext_resource type="PackedScene" path="res://scenes/bullet_decal.tscn" id="4_decal"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_weapon"]
+size = Vector3(0.24, 0.18, 0.8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_weapon"]
+albedo_color = Color(0.08, 0.09, 0.1, 1)
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_precision"]
+size = Vector3(0.08, 0.08, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_scatter"]
+size = Vector3(0.32, 0.12, 0.25)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_sustained"]
+top_radius = 0.12
+bottom_radius = 0.12
+height = 0.45
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mod_indicator"]
+shading_mode = 0
+albedo_color = Color(0, 0.8, 1, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_indicator"]
+radius = 0.04
+height = 0.08
+
+[sub_resource type="SphereMesh" id="SphereMesh_flash"]
+radius = 0.08
+height = 0.16
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_flash"]
+albedo_color = Color(1, 0.72, 0.22, 1)
+emission_enabled = true
+emission = Color(1, 0.46, 0.08, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_grapple"]
+top_radius = 0.015
+bottom_radius = 0.015
+height = 1.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_hook"]
+size = Vector3(0.28, 0.14, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_grapple"]
+albedo_color = Color(0.3, 0.3, 0.3, 1)
+metallic = 0.8
+roughness = 0.2
+
+[node name="CinematicActor" type="Node3D"]
+script = ExtResource("1_actor")
+
+[node name="Head" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Head"]
+fov = 82.0
+
+[node name="PrototypeWeapon" type="Node3D" parent="Head/Camera3D"]
+transform = Transform3D(1, 0, 0, 0, 0.984808, 0.173648, 0, -0.173648, 0.984808, 0.38, -0.28, -0.72)
+script = ExtResource("2_weapon")
+camera_path = NodePath("..")
+impact_scene = ExtResource("3_impact")
+decal_scene = ExtResource("4_decal")
+
+[node name="WeaponBody" type="MeshInstance3D" parent="Head/Camera3D/PrototypeWeapon"]
+mesh = SubResource("BoxMesh_weapon")
+surface_material_override/0 = SubResource("StandardMaterial3D_weapon")
+
+[node name="BarrelPrecision" type="MeshInstance3D" parent="Head/Camera3D/PrototypeWeapon"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -0.6)
+mesh = SubResource("BoxMesh_precision")
+surface_material_override/0 = SubResource("StandardMaterial3D_weapon")
+
+[node name="BarrelScatter" type="MeshInstance3D" parent="Head/Camera3D/PrototypeWeapon"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -0.45)
+mesh = SubResource("BoxMesh_scatter")
+surface_material_override/0 = SubResource("StandardMaterial3D_weapon")
+
+[node name="BarrelSustained" type="MeshInstance3D" parent="Head/Camera3D/PrototypeWeapon"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0.04, -0.55)
+mesh = SubResource("CylinderMesh_sustained")
+surface_material_override/0 = SubResource("StandardMaterial3D_weapon")
+
+[node name="ModIndicator" type="MeshInstance3D" parent="Head/Camera3D/PrototypeWeapon"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0.15)
+mesh = SubResource("SphereMesh_indicator")
+surface_material_override/0 = SubResource("StandardMaterial3D_mod_indicator")
+
+[node name="MuzzleFlash" type="MeshInstance3D" parent="Head/Camera3D/PrototypeWeapon"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.46)
+mesh = SubResource("SphereMesh_flash")
+surface_material_override/0 = SubResource("StandardMaterial3D_flash")
+
+[node name="GrappleCable" type="MeshInstance3D" parent="Head"]
+visible = false
+mesh = SubResource("CylinderMesh_grapple")
+surface_material_override/0 = SubResource("StandardMaterial3D_grapple")
+
+[node name="GrappleHook" type="MeshInstance3D" parent="Head"]
+visible = false
+mesh = SubResource("BoxMesh_hook")
+surface_material_override/0 = SubResource("StandardMaterial3D_grapple")

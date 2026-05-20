@@ -1,0 +1,44 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/satchel_charge.gd" id="1_satchel"]
+[ext_resource type="PackedScene" path="res://scenes/explosion_feedback.tscn" id="2_explosion"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_satchel"]
+radius = 0.2
+
+[sub_resource type="BoxMesh" id="BoxMesh_body"]
+size = Vector3(0.32, 0.2, 0.22)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
+albedo_color = Color(0.08, 0.08, 0.075, 1)
+roughness = 0.48
+
+[sub_resource type="SphereMesh" id="SphereMesh_radius"]
+radius = 1.0
+height = 2.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_radius"]
+shading_mode = 0
+albedo_color = Color(0.2, 0.85, 1, 0.14)
+transparency = 1
+
+[node name="SatchelCharge" type="Area3D"]
+script = ExtResource("1_satchel")
+explosion_scene = ExtResource("2_explosion")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_satchel")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_body")
+surface_material_override/0 = SubResource("StandardMaterial3D_body")
+
+[node name="RadiusPreview" type="MeshInstance3D" parent="."]
+visible = false
+mesh = SubResource("SphereMesh_radius")
+surface_material_override/0 = SubResource("StandardMaterial3D_radius")
+
+[node name="Light" type="OmniLight3D" parent="."]
+light_color = Color(0.2, 0.85, 1, 1)
+light_energy = 0.8
+omni_range = 2.0

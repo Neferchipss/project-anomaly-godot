@@ -1,0 +1,186 @@
+[gd_scene load_steps=22 format=3]
+
+[ext_resource type="Script" path="res://scripts/brute.gd" id="1_brute"]
+[ext_resource type="Script" path="res://scripts/weak_point.gd" id="2_weak"]
+[ext_resource type="PackedScene" path="res://scenes/brute_projectile.tscn" id="3_proj"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_brute"]
+radius = 0.8
+height = 2.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_horse"]
+size = Vector3(1.2, 0.8, 1.8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_brute"]
+albedo_color = Color(0.28, 0.12, 0.1, 1)
+roughness = 0.85
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_leg"]
+top_radius = 0.12
+bottom_radius = 0.08
+height = 0.9
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_torso"]
+radius = 0.35
+height = 1.1
+
+[sub_resource type="SphereMesh" id="SphereMesh_head"]
+radius = 0.22
+height = 0.44
+
+[sub_resource type="BoxMesh" id="BoxMesh_arm"]
+size = Vector3(0.2, 0.2, 0.8)
+
+[sub_resource type="SphereMesh" id="SphereMesh_weak"]
+radius = 0.2
+height = 0.4
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_weak"]
+radius = 0.25
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_weak"]
+albedo_color = Color(0.1, 0.9, 0.6, 1)
+emission_enabled = true
+emission = Color(0.1, 0.95, 0.45, 1)
+emission_energy_multiplier = 2.2
+
+[sub_resource type="QuadMesh" id="QuadMesh_health_back"]
+size = Vector2(1.8, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_health_back"]
+shading_mode = 0
+albedo_color = Color(0.02, 0.02, 0.02, 0.85)
+transparency = 1
+
+[sub_resource type="QuadMesh" id="QuadMesh_health_fill"]
+size = Vector2(1.6, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_health_fill"]
+shading_mode = 0
+albedo_color = Color(1, 0.2, 0.1, 1)
+emission_enabled = true
+emission = Color(0.9, 0.1, 0.05, 1)
+emission_energy_multiplier = 1.5
+
+[sub_resource type="LabelSettings" id="LabelSettings_damage"]
+font_size = 36
+font_color = Color(1, 0.9, 0.2, 1)
+outline_size = 6
+outline_color = Color(0.1, 0.05, 0, 1)
+
+[node name="Brute" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 3
+script = ExtResource("1_brute")
+max_health = 450
+projectile_scene = ExtResource("3_proj")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 1.0, 0)
+shape = SubResource("CapsuleShape3D_brute")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="HorseBody" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+mesh = SubResource("BoxMesh_horse")
+surface_material_override/0 = SubResource("StandardMaterial3D_brute")
+
+[node name="LegFL" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.45, -0.65)
+mesh = SubResource("CylinderMesh_leg")
+surface_material_override/0 = SubResource("StandardMaterial3D_brute")
+
+[node name="LegFR" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.45, -0.65)
+mesh = SubResource("CylinderMesh_leg")
+surface_material_override/0 = SubResource("StandardMaterial3D_brute")
+
+[node name="LegBL" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.45, 0.65)
+mesh = SubResource("CylinderMesh_leg")
+surface_material_override/0 = SubResource("StandardMaterial3D_brute")
+
+[node name="LegBR" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.45, 0.65)
+mesh = SubResource("CylinderMesh_leg")
+surface_material_override/0 = SubResource("StandardMaterial3D_brute")
+
+[node name="HumanTorso" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0, -0.7)
+mesh = SubResource("CapsuleMesh_torso")
+surface_material_override/0 = SubResource("StandardMaterial3D_brute")
+
+[node name="Head" type="MeshInstance3D" parent="Visuals/HumanTorso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+mesh = SubResource("SphereMesh_head")
+surface_material_override/0 = SubResource("StandardMaterial3D_brute")
+
+[node name="GunArm" type="MeshInstance3D" parent="Visuals/HumanTorso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0, -0.3)
+mesh = SubResource("BoxMesh_arm")
+surface_material_override/0 = SubResource("StandardMaterial3D_brute")
+
+[node name="Muzzle" type="Marker3D" parent="Visuals/HumanTorso/GunArm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.45)
+
+[node name="ChargeFX" type="OmniLight3D" parent="Visuals/HumanTorso/GunArm/Muzzle"]
+light_color = Color(0.15, 1, 0.4, 1)
+light_energy = 0.0
+omni_range = 4.5
+
+[node name="WeakPoint_Chest" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, -1.05)
+script = ExtResource("2_weak")
+rage_gain = 55.0
+
+[node name="Visual" type="MeshInstance3D" parent="WeakPoint_Chest"]
+mesh = SubResource("SphereMesh_weak")
+surface_material_override/0 = SubResource("StandardMaterial3D_weak")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WeakPoint_Chest"]
+shape = SubResource("SphereShape3D_weak")
+
+[node name="WeakPoint_Head" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, -0.7)
+script = ExtResource("2_weak")
+rage_gain = 80.0
+
+[node name="Visual" type="MeshInstance3D" parent="WeakPoint_Head"]
+mesh = SubResource("SphereMesh_weak")
+surface_material_override/0 = SubResource("StandardMaterial3D_weak")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WeakPoint_Head"]
+shape = SubResource("SphereShape3D_weak")
+
+[node name="WeakPoint_HorseBack" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0.3)
+script = ExtResource("2_weak")
+rage_gain = 60.0
+
+[node name="Visual" type="MeshInstance3D" parent="WeakPoint_HorseBack"]
+mesh = SubResource("SphereMesh_weak")
+surface_material_override/0 = SubResource("StandardMaterial3D_weak")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WeakPoint_HorseBack"]
+shape = SubResource("SphereShape3D_weak")
+
+[node name="HealthBar" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.965926, -0.258819, 0, 0.258819, 0.965926, 0, 3.2, 0)
+
+[node name="Back" type="MeshInstance3D" parent="HealthBar"]
+mesh = SubResource("QuadMesh_health_back")
+surface_material_override/0 = SubResource("StandardMaterial3D_health_back")
+
+[node name="Fill" type="MeshInstance3D" parent="HealthBar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+mesh = SubResource("QuadMesh_health_fill")
+surface_material_override/0 = SubResource("StandardMaterial3D_health_fill")
+
+[node name="DamageLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
+visible = false
+billboard = 1
+text = "-0"
+font_size = 48
+label_settings = SubResource("LabelSettings_damage")

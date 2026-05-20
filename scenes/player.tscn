@@ -1,0 +1,455 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://scripts/player_controller.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/prototype_weapon.gd" id="2_weapon"]
+[ext_resource type="PackedScene" path="res://scenes/impact_feedback.tscn" id="3_impact"]
+[ext_resource type="PackedScene" path="res://scenes/satchel_charge.tscn" id="4_satchel"]
+
+[ext_resource type="PackedScene" path="res://scenes/bullet_decal.tscn" id="5_decal"]
+[ext_resource type="Shader" path="res://shaders/speed_lines.gdshader" id="6_speed_lines_shader"]
+[ext_resource type="Shader" path="res://shaders/dash_chroma.gdshader" id="7_dash_chroma_shader"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.42
+height = 1.7
+
+[sub_resource type="BoxMesh" id="BoxMesh_weapon"]
+size = Vector3(0.24, 0.18, 0.8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_weapon"]
+albedo_color = Color(0.08, 0.09, 0.1, 1)
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_precision"]
+size = Vector3(0.08, 0.08, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_scatter"]
+size = Vector3(0.32, 0.12, 0.25)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_sustained"]
+top_radius = 0.12
+bottom_radius = 0.12
+height = 0.45
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mod_indicator"]
+shading_mode = 0
+albedo_color = Color(0, 0.8, 1, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_indicator"]
+radius = 0.04
+height = 0.08
+
+[sub_resource type="SphereMesh" id="SphereMesh_flash"]
+radius = 0.08
+height = 0.16
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_flash"]
+albedo_color = Color(1, 0.72, 0.22, 1)
+emission_enabled = true
+emission = Color(1, 0.46, 0.08, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="LabelSettings" id="LabelSettings_hud"]
+font_size = 22
+font_color = Color(0.93, 0.97, 0.91, 1)
+outline_size = 4
+outline_color = Color(0.02, 0.02, 0.02, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_crosshair"]
+font_size = 24
+font_color = Color(0.8, 1, 0.78, 1)
+outline_size = 2
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_hit_marker"]
+font_size = 34
+font_color = Color(0.75, 1, 0.72, 1)
+outline_size = 3
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_dash"]
+font_size = 18
+font_color = Color(0.55, 1, 0.72, 1)
+outline_size = 3
+outline_color = Color(0.02, 0.02, 0.02, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_rage"]
+font_size = 26
+font_color = Color(1, 0.62, 0.2, 1)
+outline_size = 4
+outline_color = Color(0.02, 0.01, 0, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_speed_lines"]
+shader = ExtResource("6_speed_lines_shader")
+shader_parameter/intensity = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dash_chroma"]
+shader = ExtResource("7_dash_chroma_shader")
+shader_parameter/intensity = 0.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_debug"]
+bg_color = Color(0.02, 0.02, 0.02, 0.85)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+expand_margin_left = 12.0
+expand_margin_top = 12.0
+expand_margin_right = 12.0
+expand_margin_bottom = 12.0
+
+[sub_resource type="LabelSettings" id="LabelSettings_debug"]
+font_size = 16
+font_color = Color(0.85, 0.85, 0.85, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_grapple"]
+albedo_color = Color(0.2, 1.0, 0.9, 1)
+emission_enabled = true
+emission = Color(0.2, 1.0, 0.9, 1)
+emission_energy_multiplier = 2.5
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cable"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 1.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_hook"]
+radius = 0.04
+height = 0.08
+
+[node name="Player" type="CharacterBody3D" groups=["player"]]
+script = ExtResource("1_player")
+satchel_scene = ExtResource("4_satchel")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="Head" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Head"]
+fov = 82.0
+
+[node name="PrototypeWeapon" type="Node3D" parent="Head/Camera3D"]
+transform = Transform3D(1, 0, 0, 0, 0.984808, 0.173648, 0, -0.173648, 0.984808, 0.38, -0.28, -0.72)
+script = ExtResource("2_weapon")
+camera_path = NodePath("..")
+impact_scene = ExtResource("3_impact")
+decal_scene = ExtResource("5_decal")
+
+[node name="WeaponBody" type="MeshInstance3D" parent="Head/Camera3D/PrototypeWeapon"]
+mesh = SubResource("BoxMesh_weapon")
+surface_material_override/0 = SubResource("StandardMaterial3D_weapon")
+
+[node name="BarrelPrecision" type="MeshInstance3D" parent="Head/Camera3D/PrototypeWeapon"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -0.6)
+mesh = SubResource("BoxMesh_precision")
+surface_material_override/0 = SubResource("StandardMaterial3D_weapon")
+
+[node name="BarrelScatter" type="MeshInstance3D" parent="Head/Camera3D/PrototypeWeapon"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -0.45)
+mesh = SubResource("BoxMesh_scatter")
+surface_material_override/0 = SubResource("StandardMaterial3D_weapon")
+
+[node name="BarrelSustained" type="MeshInstance3D" parent="Head/Camera3D/PrototypeWeapon"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0.04, -0.55)
+mesh = SubResource("CylinderMesh_sustained")
+surface_material_override/0 = SubResource("StandardMaterial3D_weapon")
+
+[node name="ModIndicator" type="MeshInstance3D" parent="Head/Camera3D/PrototypeWeapon"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0.15)
+mesh = SubResource("SphereMesh_indicator")
+surface_material_override/0 = SubResource("StandardMaterial3D_mod_indicator")
+
+[node name="MuzzleFlash" type="MeshInstance3D" parent="Head/Camera3D/PrototypeWeapon"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.46)
+mesh = SubResource("SphereMesh_flash")
+surface_material_override/0 = SubResource("StandardMaterial3D_flash")
+
+[node name="GrappleCable" type="MeshInstance3D" parent="Head"]
+visible = false
+gi_mode = 0
+mesh = SubResource("CylinderMesh_cable")
+surface_material_override/0 = SubResource("StandardMaterial3D_grapple")
+
+[node name="GrappleHook" type="MeshInstance3D" parent="Head"]
+visible = false
+gi_mode = 0
+mesh = SubResource("SphereMesh_hook")
+surface_material_override/0 = SubResource("StandardMaterial3D_grapple")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="DashChroma" type="ColorRect" parent="HUD"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+material = SubResource("ShaderMaterial_dash_chroma")
+color = Color(1, 1, 1, 1)
+
+[node name="FPSLabel" type="Label" parent="HUD"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -120.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = 46.0
+grow_horizontal = 0
+text = "FPS: 60"
+horizontal_alignment = 2
+label_settings = SubResource("LabelSettings_debug")
+
+[node name="DamageOverlay" type="ColorRect" parent="HUD"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.9, 0.04, 0.02, 1)
+
+[node name="RageOverlay" type="ColorRect" parent="HUD"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0.32, 0.05, 1)
+
+[node name="SpeedLines" type="ColorRect" parent="HUD"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+material = SubResource("ShaderMaterial_speed_lines")
+color = Color(1, 1, 1, 1)
+
+[node name="HealthLabel" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 22.0
+offset_right = 180.0
+offset_bottom = 54.0
+text = "HP: 100"
+label_settings = SubResource("LabelSettings_hud")
+
+[node name="ModLabel" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 56.0
+offset_right = 340.0
+offset_bottom = 120.0
+text = "Mod: Precision  [R]"
+label_settings = SubResource("LabelSettings_hud")
+
+[node name="DashLabel" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 126.0
+offset_right = 220.0
+offset_bottom = 154.0
+text = "Dash: READY"
+label_settings = SubResource("LabelSettings_dash")
+
+[node name="SatchelLabel" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 158.0
+offset_right = 280.0
+offset_bottom = 184.0
+text = "Satchel: READY [Q]"
+label_settings = SubResource("LabelSettings_dash")
+
+[node name="GrappleLabel" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 192.0
+offset_right = 280.0
+offset_bottom = 218.0
+text = "Grapple: READY [E]"
+label_settings = SubResource("LabelSettings_dash")
+
+[node name="RageLabel" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 224.0
+offset_right = 380.0
+offset_bottom = 262.0
+text = "RAGE: 0%"
+label_settings = SubResource("LabelSettings_rage")
+
+[node name="RageBar" type="ColorRect" parent="HUD"]
+offset_left = 24.0
+offset_top = 266.0
+offset_right = 380.0
+offset_bottom = 292.0
+color = Color(0.08, 0.055, 0.035, 0.9)
+
+[node name="Fill" type="ColorRect" parent="HUD/RageBar"]
+offset_left = 3.0
+offset_top = 3.0
+offset_right = 353.0
+offset_bottom = 23.0
+mouse_filter = 2
+pivot_offset = Vector2(0, 0)
+color = Color(1, 0.36, 0.08, 1)
+
+[node name="Crosshair" type="Label" parent="HUD"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -7.0
+offset_top = -18.0
+offset_right = 7.0
+offset_bottom = 18.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "+"
+horizontal_alignment = 1
+vertical_alignment = 1
+label_settings = SubResource("LabelSettings_crosshair")
+
+[node name="HitMarker" type="Label" parent="HUD"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -12.0
+offset_top = -24.0
+offset_right = 12.0
+offset_bottom = 24.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "x"
+horizontal_alignment = 1
+vertical_alignment = 1
+label_settings = SubResource("LabelSettings_hit_marker")
+
+[node name="DebugUI" type="CanvasLayer" parent="."]
+layer = 10
+visible = false
+
+[node name="FPSLabel" type="Label" parent="DebugUI"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -120.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = 46.0
+grow_horizontal = 0
+text = "FPS: 60"
+horizontal_alignment = 2
+label_settings = SubResource("LabelSettings_debug")
+
+[node name="PanelContainer" type="PanelContainer" parent="DebugUI"]
+custom_minimum_size = Vector2(280, 0)
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 300.0
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_debug")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="DebugUI/PanelContainer"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="DebugSection" type="VBoxContainer" parent="DebugUI/PanelContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="DebugUI/PanelContainer/VBoxContainer/DebugSection"]
+layout_mode = 2
+text = "DEBUG MENU"
+label_settings = SubResource("LabelSettings_hud")
+
+[node name="GodMode" type="CheckButton" parent="DebugUI/PanelContainer/VBoxContainer/DebugSection"]
+layout_mode = 2
+text = "God Mode"
+
+[node name="InfRage" type="CheckButton" parent="DebugUI/PanelContainer/VBoxContainer/DebugSection"]
+layout_mode = 2
+text = "Infinite Rage"
+
+[node name="SpawnMelee" type="Button" parent="DebugUI/PanelContainer/VBoxContainer/DebugSection"]
+layout_mode = 2
+text = "Spawn Melee Fodder"
+
+[node name="SpawnRanged" type="Button" parent="DebugUI/PanelContainer/VBoxContainer/DebugSection"]
+layout_mode = 2
+text = "Spawn Ranged Fodder"
+
+[node name="SpawnBrute" type="Button" parent="DebugUI/PanelContainer/VBoxContainer/DebugSection"]
+layout_mode = 2
+text = "Spawn Brute (Heavy)"
+
+[node name="ResetPlayer" type="Button" parent="DebugUI/PanelContainer/VBoxContainer/DebugSection"]
+layout_mode = 2
+text = "Reset Player"
+
+[node name="HSeparator" type="HSeparator" parent="DebugUI/PanelContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="OptionsSection" type="VBoxContainer" parent="DebugUI/PanelContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="DebugUI/PanelContainer/VBoxContainer/OptionsSection"]
+layout_mode = 2
+text = "OPTIONS"
+label_settings = SubResource("LabelSettings_hud")
+
+[node name="Sensitivity" type="VBoxContainer" parent="DebugUI/PanelContainer/VBoxContainer/OptionsSection"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="DebugUI/PanelContainer/VBoxContainer/OptionsSection/Sensitivity"]
+layout_mode = 2
+text = "Mouse Sensitivity"
+label_settings = SubResource("LabelSettings_debug")
+
+[node name="Slider" type="HSlider" parent="DebugUI/PanelContainer/VBoxContainer/OptionsSection/Sensitivity"]
+layout_mode = 2
+min_value = 0.0001
+max_value = 0.01
+step = 0.0001
+value = 0.0022
+
+[node name="FOV" type="VBoxContainer" parent="DebugUI/PanelContainer/VBoxContainer/OptionsSection"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="DebugUI/PanelContainer/VBoxContainer/OptionsSection/FOV"]
+layout_mode = 2
+text = "Field of View"
+label_settings = SubResource("LabelSettings_debug")
+
+[node name="Slider" type="HSlider" parent="DebugUI/PanelContainer/VBoxContainer/OptionsSection/FOV"]
+layout_mode = 2
+min_value = 60.0
+max_value = 120.0
+value = 82.0
+
+[node name="Volume" type="VBoxContainer" parent="DebugUI/PanelContainer/VBoxContainer/OptionsSection"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="DebugUI/PanelContainer/VBoxContainer/OptionsSection/Volume"]
+layout_mode = 2
+text = "Master Volume"
+label_settings = SubResource("LabelSettings_debug")
+
+[node name="Slider" type="HSlider" parent="DebugUI/PanelContainer/VBoxContainer/OptionsSection/Volume"]
+layout_mode = 2
+min_value = 0.0
+max_value = 1.0
+step = 0.01
+value = 1.0
