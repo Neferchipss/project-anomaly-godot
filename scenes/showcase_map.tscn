@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://scenes/brute.tscn" id="4_brute"]
 [ext_resource type="PackedScene" path="res://scenes/test_spawn_button.tscn" id="5_button"]
 [ext_resource type="PackedScene" path="res://scenes/test_reset_pad.tscn" id="6_pad"]
+[ext_resource type="PackedScene" uid="uid://wn2chgh8geuv" path="res://Assets-Imported/Concept.fbx" id="7_vekk1"]
+[ext_resource type="Script" path="res://scripts/concept_body.gd" id="8_conceptbody"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_showcase"]
 sky_top_color = Color(0.04, 0.05, 0.1, 1)
@@ -194,6 +196,7 @@ size = Vector3(3, 11, 3)
 
 [sub_resource type="BoxMesh" id="BoxMesh_neon_pillar2"]
 size = Vector3(0.14, 11, 0.14)
+
 
 [node name="ShowcaseMap" type="Node3D" unique_id=733599777]
 
@@ -487,3 +490,9 @@ mode = "rage"
 [node name="HealthResetPad" parent="." unique_id=1030360162 instance=ExtResource("6_pad")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 7.6, -27)
 mode = "health"
+
+[node name="ConceptBody" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.066254, -3.5662928, -45.39777)
+script = ExtResource("8_conceptbody")
+
+[node name="Concept" parent="ConceptBody" instance=ExtResource("7_vekk1")]

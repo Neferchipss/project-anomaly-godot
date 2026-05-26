@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/brute.gd" id="1_brute"]
 [ext_resource type="Script" path="res://scripts/weak_point.gd" id="2_weak"]
 [ext_resource type="PackedScene" path="res://scenes/brute_projectile.tscn" id="3_proj"]
+[ext_resource type="PackedScene" path="res://scenes/death_burst.tscn" id="4_burst"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_brute"]
 radius = 0.8
@@ -74,6 +75,7 @@ collision_mask = 3
 script = ExtResource("1_brute")
 max_health = 450
 projectile_scene = ExtResource("3_proj")
+death_burst_scene = ExtResource("4_burst")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 1.0, 0)

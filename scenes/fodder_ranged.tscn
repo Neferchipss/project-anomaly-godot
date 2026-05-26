@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/fodder_ranged.gd" id="1_ranged"]
 [ext_resource type="Script" path="res://scripts/weak_point.gd" id="2_weak"]
 [ext_resource type="PackedScene" path="res://scenes/enemy_projectile.tscn" id="3_projectile"]
+[ext_resource type="PackedScene" path="res://scenes/death_burst.tscn" id="4_burst"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_fodder"]
 radius = 0.42
@@ -56,6 +57,7 @@ outline_color = Color(0.02, 0.01, 0, 1)
 [node name="FodderRanged" type="CharacterBody3D"]
 script = ExtResource("1_ranged")
 projectile_scene = ExtResource("3_projectile")
+death_burst_scene = ExtResource("4_burst")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.725, 0)

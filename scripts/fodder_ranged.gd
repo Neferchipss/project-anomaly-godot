@@ -8,6 +8,7 @@ extends CharacterBody3D
 @export var attack_interval := 1.25
 @export var gravity := 18.0
 @export var projectile_scene: PackedScene
+@export var death_burst_scene: PackedScene
 
 @onready var body: MeshInstance3D = $Body
 @onready var weak_point: Area3D = $WeakPoint
@@ -113,9 +114,22 @@ func _apply_damage(amount: int, weak_hit: bool) -> bool:
 	damage_label.text = "-%d%s" % [amount, "!" if weak_hit else ""]
 	_update_health_bar()
 	if health <= 0:
-		queue_free()
+		_start_death()
 		return true
 	return false
+
+
+func _start_death() -> void:
+	if is_instance_valid(player):
+		if player.has_method("apply_hitstop"):
+			player.apply_hitstop(0.07, 0.03)
+		if player.has_method("add_screen_shake"):
+			player.add_screen_shake(0.22, 0.10)
+	if death_burst_scene:
+		var burst := death_burst_scene.instantiate() as Node3D
+		get_tree().current_scene.add_child(burst)
+		burst.global_position = global_position + Vector3.UP * 0.8
+	queue_free()
 
 
 func _fire_projectile() -> void:

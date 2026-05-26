@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://death_burst"]
+
+[ext_resource type="Script" path="res://scripts/death_burst.gd" id="1_burst"]
+
+[node name="DeathBurst" type="Node3D"]
+script = ExtResource("1_burst")

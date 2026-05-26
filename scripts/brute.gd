@@ -8,6 +8,7 @@ extends CharacterBody3D
 @export var preferred_range := 16.0
 @export var attack_interval := 2.8
 @export var projectile_scene: PackedScene
+@export var death_burst_scene: PackedScene
 @export var charge_cooldown := 5.0
 @export var melee_damage := 35
 
@@ -172,9 +173,23 @@ func _apply_damage(amount: int, weak_hit: bool) -> bool:
 	_update_health_bar()
 	
 	if health <= 0:
-		queue_free()
+		_start_death()
 		return true
 	return false
+
+
+func _start_death() -> void:
+	if is_instance_valid(player):
+		if player.has_method("apply_hitstop"):
+			player.apply_hitstop(0.10, 0.015)
+		if player.has_method("add_screen_shake"):
+			player.add_screen_shake(0.30, 0.14)
+	if death_burst_scene:
+		var burst := death_burst_scene.instantiate() as Node3D
+		get_tree().current_scene.add_child(burst)
+		burst.global_position = global_position + Vector3.UP * 1.2
+		burst.scale = Vector3.ONE * 2.2
+	queue_free()
 
 
 func _apply_visual_feedback() -> void:

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/fodder_melee.gd" id="1_fodder"]
 [ext_resource type="Script" path="res://scripts/weak_point.gd" id="2_weak"]
+[ext_resource type="PackedScene" path="res://scenes/death_burst.tscn" id="3_burst"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_fodder"]
 radius = 0.45
@@ -54,6 +55,7 @@ outline_color = Color(0.02, 0.01, 0, 1)
 
 [node name="FodderMelee" type="CharacterBody3D"]
 script = ExtResource("1_fodder")
+death_burst_scene = ExtResource("3_burst")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.775, 0)

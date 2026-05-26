@@ -1,0 +1,146 @@
+[gd_scene format=3 uid="uid://c8ah4rayv6st"]
+
+[ext_resource type="Script" path="res://scripts/patrol_enemy.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/weak_point.gd" id="2_wpscript"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_projectile.tscn" id="3_proj"]
+[ext_resource type="PackedScene" path="res://scenes/death_burst.tscn" id="4_burst"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_pr"]
+radius = 0.38
+height = 1.8
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
+radius = 0.26
+height = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Mat_body"]
+albedo_color = Color(0.10, 0.16, 0.42, 1)
+metallic = 0.15
+roughness = 0.65
+
+[sub_resource type="SphereMesh" id="SphereMesh_head"]
+radius = 0.2
+height = 0.4
+
+[sub_resource type="CylinderMesh" id="CylMesh_leg"]
+top_radius = 0.1
+bottom_radius = 0.1
+height = 0.52
+
+[sub_resource type="CylinderMesh" id="CylMesh_arm"]
+top_radius = 0.09
+bottom_radius = 0.09
+height = 0.5
+
+[sub_resource type="BoxMesh" id="BoxMesh_gun"]
+size = Vector3(0.12, 0.12, 0.48)
+
+[sub_resource type="StandardMaterial3D" id="Mat_gun"]
+albedo_color = Color(0.08, 0.08, 0.1, 1)
+metallic = 0.6
+roughness = 0.4
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_wp"]
+radius = 0.2
+
+[sub_resource type="SphereMesh" id="SphereMesh_wp"]
+radius = 0.15
+height = 0.3
+
+[sub_resource type="StandardMaterial3D" id="Mat_wp"]
+shading_mode = 0
+albedo_color = Color(1.0, 0.55, 0.05, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_hbar_back"]
+size = Vector2(1.15, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="Mat_hbar_back"]
+shading_mode = 0
+albedo_color = Color(0.06, 0.06, 0.06, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_hbar_fill"]
+size = Vector2(1.0, 0.07)
+
+[sub_resource type="StandardMaterial3D" id="Mat_hbar_fill"]
+shading_mode = 0
+albedo_color = Color(1.0, 0.45, 0.1, 1)
+
+[node name="PatrolRanged" type="CharacterBody3D"]
+script = ExtResource("1_script")
+enemy_type = 1
+projectile_scene = ExtResource("3_proj")
+death_burst_scene = ExtResource("4_burst")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_pr")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+mesh = SubResource("CapsuleMesh_body")
+surface_material_override/0 = SubResource("Mat_body")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.72, 0)
+mesh = SubResource("SphereMesh_head")
+surface_material_override/0 = SubResource("Mat_body")
+
+[node name="LegL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.14, 0.26, 0)
+mesh = SubResource("CylMesh_leg")
+surface_material_override/0 = SubResource("Mat_body")
+
+[node name="LegR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, 0.26, 0)
+mesh = SubResource("CylMesh_leg")
+surface_material_override/0 = SubResource("Mat_body")
+
+[node name="ArmL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 1.05, 0)
+mesh = SubResource("CylMesh_arm")
+surface_material_override/0 = SubResource("Mat_body")
+
+[node name="ArmR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.05, 0)
+mesh = SubResource("CylMesh_arm")
+surface_material_override/0 = SubResource("Mat_body")
+
+[node name="GunArm" type="MeshInstance3D" parent="ArmR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.38, -0.22)
+mesh = SubResource("BoxMesh_gun")
+surface_material_override/0 = SubResource("Mat_gun")
+
+[node name="Muzzle" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.05, -0.6)
+
+[node name="WeakPoint" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.72, -0.18)
+script = ExtResource("2_wpscript")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WeakPoint"]
+shape = SubResource("SphereShape3D_wp")
+
+[node name="Visual" type="MeshInstance3D" parent="WeakPoint"]
+mesh = SubResource("SphereMesh_wp")
+surface_material_override/0 = SubResource("Mat_wp")
+
+[node name="HealthBar" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+visible = false
+
+[node name="Back" type="MeshInstance3D" parent="HealthBar"]
+mesh = SubResource("QuadMesh_hbar_back")
+surface_material_override/0 = SubResource("Mat_hbar_back")
+
+[node name="Fill" type="MeshInstance3D" parent="HealthBar"]
+mesh = SubResource("QuadMesh_hbar_fill")
+surface_material_override/0 = SubResource("Mat_hbar_fill")
+
+[node name="DamageLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+visible = false
+billboard = 1
+font_size = 48
+text = ""
+modulate = Color(1, 0.9, 0.2, 1)
+outline_size = 4

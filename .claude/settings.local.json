@@ -4,7 +4,20 @@
       "Bash(not exist *)",
       "PowerShell(New-Item *)",
       "Bash(Get-ChildItem -Path \"C:\\\\Work\\\\College\\\\Incubator\\\\project-anomaly\" -Recurse -Include \"*.gd\", \"*.tscn\", \"*.gdshader\")",
-      "Bash(Select-Object -First 20 FullName)"
+      "Bash(Select-Object -First 20 FullName)",
+      "Bash(Get-ChildItem -Path \"C:\\\\Work\\\\College\\\\Incubator\\\\project-anomaly\\\\project-anomaly-godot\" -Recurse -Filter \"*.fbx\" -ErrorAction SilentlyContinue)",
+      "Bash(Select-Object FullName)",
+      "Bash(Get-ChildItem -Path \"C:\\\\Work\\\\College\\\\Incubator\\\\project-anomaly\\\\project-anomaly-godot\\\\.godot\\\\imported\" -ErrorAction SilentlyContinue)",
+      "Bash(Select-Object -First 20)",
+      "Bash(grep -E \"\\\\.\\(gd|tscn\\)$\")",
+      "PowerShell(Get-Content *)",
+      "PowerShell($fbxPath = \"C:\\\\Work\\\\College\\\\Incubator\\\\project-anomaly\\\\project-anomaly-godot\\\\Assets-Imported\\\\Concept.fbx\"; $bytes = [System.IO.File]::ReadAllBytes\\($fbxPath\\); $text = [System.Text.Encoding]::ASCII.GetString\\($bytes\\) -replace '[^\\\\x20-\\\\x7E\\\\n]', ' '; $text | Select-String -Pattern \"Bez|Mesh|Model|Geometry|Object\" -AllMatches | Select-Object -ExpandProperty Matches | Select-Object -First 50 | ForEach-Object {$_.Value})",
+      "PowerShell($fbxPath = \"C:\\\\Work\\\\College\\\\Incubator\\\\project-anomaly\\\\project-anomaly-godot\\\\Assets-Imported\\\\Concept.fbx\"; $bytes = [System.IO.File]::ReadAllBytes\\($fbxPath\\); $text = [System.Text.Encoding]::ASCII.GetString\\($bytes\\); $lines = $text -split \"`n\"; $lines | Select-String -Pattern \"GeometryL|ModelL\" -Context 0,2 | Select-Object -First 100)",
+      "PowerShell($text = Get-Content \"C:\\\\Users\\\\Taha\\\\.claude\\\\projects\\\\C--Work-College-Incubator-project-anomaly-project-anomaly-godot\\\\511666c7-65ed-46a9-ac82-ded5e246470f\\\\tool-results\\\\bnmjxuzvx.txt\" -Raw; $matches = [regex]::Matches\\($text, 'GeometryL[^\\\\s]+\\\\s+S\\\\s+\\([^\\\\s]+\\)'\\); $matches | Select-Object -First 10 | ForEach-Object { $_.Groups[1].Value })",
+      "PowerShell($fbxPath = \"C:\\\\Work\\\\College\\\\Incubator\\\\project-anomaly\\\\project-anomaly-godot\\\\Assets-Imported\\\\Concept.fbx\"; $bytes = [System.IO.File]::ReadAllBytes\\($fbxPath\\); $text = [System.Text.Encoding]::ASCII.GetString\\($bytes\\); [regex]::Matches\\($text, 'S\\\\s+B[é\\\\w]+Curve\\\\.\\\\d+'\\) | Select-Object -ExpandProperty Value | Sort-Object -Unique)",
+      "PowerShell(Select-String -Path \"C:\\\\Work\\\\College\\\\Incubator\\\\project-anomaly\\\\project-anomaly-godot\\\\scripts\\\\day_night_controller.gd\" -Pattern \"^\\\\t\" -NotMatch | Where-Object { $_.Line -match \"^\\\\s\" } | Select-Object LineNumber, Line)",
+      "Bash(xargs grep -l \"StandardMaterial3D\")",
+      "Bash(Get-ChildItem -Path \"C:\\\\Work\\\\College\\\\Incubator\\\\project-anomaly\\\\project-anomaly-godot\" -Recurse -Directory -ErrorAction SilentlyContinue)"
     ]
   }
 }
